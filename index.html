@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Meta Tags para Compartilhamento -->
+    <meta property="og:title" content="F1 Pixel Racers">
+    <meta property="og:description" content="Minha carreira de piloto no F1 Pixel Racers!">
+    
+    <title>F1 Pixel Racers - Director's Cut</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* --- FONTE RETRO --- */
+        @font-face {
+            font-family: 'Pixelify';
+            src: url('https://fonts.gstatic.com/s/pixelify/v1/AYgU2Nl0_3Z_8jP3hX2N_g.woff2') format('woff2');
+        }
+
+        /* --- GERAL --- */
+        body {
+            font-family: 'Pixelify', monospace;
+            background-color: #1a1a2e;
+            color: #ecf0f1;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 2rem;
+            overflow-x: hidden;
+        }
+
+        /* --- COMPONENTES VISUAIS --- */
+        .pixel-border {
+            border: 4px solid #f39c12;
+            box-shadow: 6px 6px 0px 0px #c0392b;
+            background-color: #2c3e50;
+        }
+
+        .button-pixel {
+            background-color: #27ae60;
+            border: 2px solid #fff;
+            box-shadow: 4px 4px 0px 0px #1e8449;
+            color: white;
+            padding: 12px 14px;
+            text-shadow: 1px 1px 0px #000;
+            cursor: pointer;
+            transition: transform 0.05s;
+            touch-action: manipulation;
+            width: 100%;
+            text-transform: uppercase;
+            font-weight: bold;
+            font-size: 1rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .button-pixel:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px 0px #1e8449; }
+        .button-red { background-color: #c0392b; box-shadow: 4px 4px 0px 0px #922b21; }
+        .button-blue { background-color: #2980b9; box-shadow: 4px 4px 0px 0px #154360; }
+
+        /* --- CONTROLES --- */
+        input[type=range] {
+            -webkit-appearance: none; width: 100%; height: 16px; background: #34495e;
+            outline: none; margin: 10px 0; border: 2px solid #000;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; width: 24px; height: 24px;
+            background: #f39c12; border: 2px solid #fff; cursor: pointer; 
+        }
+
+        select {
+            background-color: #34495e; border: 2px solid #fff; padding: 10px;
+            color: #fff; font-family: 'Pixelify'; width: 100%; font-size: 1rem;
+        }
+
+        /* --- PISTA --- */
+        .track-wrapper {
+            position: relative; width: 100%;
+            border: 4px solid #fff;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            background-color: #1e8449; /* Fundo verde garantia */
+        }
+        .track-container {
+            position: relative; width: 100%; height: 0; padding-bottom: 75%; /* 4:3 */
+            overflow: hidden;
+        }
+        .track-canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            image-rendering: pixelated;
+        }
+        .camera-controls {
+            position: absolute; bottom: 10px; right: 10px; z-index: 10;
+        }
+
+        /* --- JORNAL --- */
+        .newspaper {
+            width: 95%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+            background-color: #f3e5ab; color: #2c1810; 
+            font-family: 'Times New Roman', serif;
+            border: 8px solid #2c3e50;
+            padding: 15px; position: relative;
+        }
+        .newspaper h1 { font-family: 'Pixelify'; color: #c0392b; font-size: 2.5rem; line-height: 1; margin-bottom: 5px; text-align: center; }
+        .polaroid {
+            background: #fff; padding: 10px 10px 30px 10px; 
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+            transform: rotate(-2deg); margin: 15px auto; width: 85%;
+            text-align: center; color: #000; font-family: 'Pixelify';
+        }
+        .polaroid-img {
+            background: #333; height: 140px; width: 100%; display: flex; 
+            align-items: center; justify-content: center; overflow: hidden;
+        }
+
+        /* --- SPONSORS & MODAIS --- */
+        .sponsor-card {
+            background: linear-gradient(45deg, #2c3e50, #4ca1af);
+            border: 2px solid #fff; padding: 10px; margin-bottom: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; transition: 0.2s;
+        }
+        .sponsor-card:hover { transform: scale(1.02); filter: brightness(1.1); }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 50;
+            display: flex; align-items: center; justify-content: center; padding: 1rem;
+        }
+        .hidden { display: none !important; }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #2c3e50; }
+        ::-webkit-scrollbar-thumb { background: #f39c12; }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start min-h-screen p-2 sm:p-4">
+
+    <!-- HEADER -->
+    <div class="w-full max-w-5xl flex justify-between items-center mb-4 mt-2">
+        <h1 class="text-2xl sm:text-3xl font-bold text-yellow-400 tracking-wider drop-shadow-md">F1 PIXEL RACERS</h1>
+        <button onclick="showSaveMenu()" class="button-pixel w-auto text-xs py-2 bg-blue-600 border-blue-400">💾 Saves</button>
+    </div>
+
+    <!-- MENU PRINCIPAL -->
+    <div id="main-menu" class="w-full max-w-sm p-6 pixel-border text-center">
+        <h2 class="text-2xl text-yellow-400 mb-6 border-b-2 border-yellow-500 pb-2">ESCOLHA O MODO</h2>
+        <div class="space-y-4">
+            <button onclick="startGame('solo')" class="button-pixel text-lg">🏎️ Carreira Solo</button>
+            <button onclick="startGame('dual')" class="button-pixel text-lg button-blue">🏎️🏎️ Carreira Dupla</button>
+            <button onclick="startGame('challenge')" class="button-pixel text-lg button-red">🏆 Modo Desafio</button>
+        </div>
+        <p class="mt-6 text-gray-500 text-xs uppercase">Miguel's Ultimate Edition</p>
+    </div>
+
+    <!-- TELA DE CARREIRA -->
+    <div id="career-screen" class="hidden w-full max-w-5xl p-2 sm:p-4 pixel-border mb-4">
+        <div class="flex justify-between items-start mb-4 bg-black/20 p-2 rounded border border-gray-700">
+            <div>
+                <h2 class="text-xl text-yellow-400 leading-none">BOX DA EQUIPE</h2>
+                <span class="text-xs text-gray-400">Gerencie seus upgrades</span>
+            </div>
+            <button onclick="backToMenu()" class="button-pixel w-auto text-xs bg-red-600 border-red-800 py-1 px-3">Sair</button>
+        </div>
+
+        <div id="sponsor-alert" class="hidden mb-4 p-3 bg-gradient-to-r from-yellow-600 to-yellow-800 border-2 border-yellow-300 text-center animate-pulse cursor-pointer rounded" onclick="showSponsors()">
+            <span class="font-bold text-white shadow-black drop-shadow-md">★ NOVA OFERTA DE PATROCÍNIO! ★</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Classificação -->
+            <div class="p-2 border-2 border-yellow-500 bg-black/40 h-80 flex flex-col rounded">
+                <h3 class="text-sm font-bold text-yellow-300 text-center bg-yellow-900/50 py-1 mb-2 uppercase">Classificação (Top 15)</h3>
+                <ul id="championship-standings" class="space-y-1 text-xs flex-1 overflow-y-auto pr-1 custom-scroll"></ul>
+            </div>
+
+            <!-- Upgrades -->
+            <div class="space-y-4">
+                <div class="p-2 border-2 border-green-500 bg-black/40 rounded">
+                    <div class="flex justify-between items-center mb-2 border-b border-green-500/30 pb-1">
+                        <h3 class="font-bold text-green-400">PILOTO 1 (Você)</h3>
+                        <span class="text-yellow-400 text-sm font-mono bg-black px-2 rounded border border-yellow-600">$<span id="p1-career-coins">0</span></span>
+                    </div>
+                    <div id="p1-upgrade-panel" class="space-y-1"></div>
+                </div>
+                
+                <div id="p2-upgrade-container" class="p-2 border-2 border-red-500 bg-black/40 rounded hidden">
+                    <div class="flex justify-between items-center mb-2 border-b border-red-500/30 pb-1">
+                        <h3 class="font-bold text-red-400">PILOTO 2</h3>
+                        <span class="text-yellow-400 text-sm font-mono bg-black px-2 rounded border border-yellow-600">$<span id="p2-career-coins">0</span></span>
+                    </div>
+                    <div id="p2-upgrade-panel" class="space-y-1"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <button id="next-race-btn" class="button-pixel text-xl py-4 shadow-lg hover:scale-[1.01] transition-transform">IR PARA A PISTA ▶</button>
+        </div>
+    </div>
+
+    <!-- TELA DE SETUP -->
+    <div id="setup-screen" class="hidden w-full max-w-4xl p-4 pixel-border">
+        <h2 id="stage-title" class="text-2xl sm:text-3xl text-center text-white font-bold mb-2 uppercase tracking-widest drop-shadow-md">GP DESCONHECIDO</h2>
+        
+        <div class="grid grid-cols-3 gap-2 mb-4 text-center text-[10px] sm:text-xs font-mono text-gray-300">
+            <div class="bg-blue-900/40 p-1 border border-blue-500 rounded">MOTOR<br><span class="text-blue-300">Retas</span></div>
+            <div class="bg-green-900/40 p-1 border border-green-500 rounded">ASA/PNEUS<br><span class="text-green-300">Curvas</span></div>
+            <div class="bg-purple-900/40 p-1 border border-purple-500 rounded">SETUP<br><span class="text-purple-300">Estabilidade</span></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-black/30 p-4 border border-green-500/50 rounded">
+                <h3 class="text-green-400 font-bold mb-3 border-b border-gray-600 pb-1">CONFIGURAÇÃO P1</h3>
+                <div class="space-y-4 text-sm" id="p1-setup-form"></div>
+            </div>
+            
+            <div id="p2-setup-container" class="bg-black/30 p-4 border border-red-500/50 rounded hidden">
+                <h3 class="text-red-400 font-bold mb-3 border-b border-gray-600 pb-1">CONFIGURAÇÃO P2</h3>
+                <div class="space-y-4 text-sm" id="p2-setup-form"></div>
+            </div>
+        </div>
+
+        <button id="start-race-btn" class="button-pixel mt-6 text-2xl py-5 animate-pulse button-red border-red-400 shadow-red-900">🚦 INICIAR CORRIDA 🚦</button>
+    </div>
+
+    <!-- TELA DE CORRIDA -->
+    <div id="race-screen" class="hidden w-full max-w-6xl h-full flex flex-col">
+        <div class="flex flex-col lg:flex-row gap-4 h-full">
+            <!-- Pista -->
+            <div class="lg:w-3/4 flex flex-col">
+                <div class="flex justify-between items-center bg-gray-900 p-2 border-t-2 border-l-2 border-r-2 border-white rounded-t">
+                    <h3 id="race-track-name" class="text-yellow-400 font-bold uppercase tracking-wider text-sm sm:text-base">GP</h3>
+                    <div class="text-red-500 font-bold text-xs animate-pulse bg-red-900/20 px-2 rounded border border-red-500">● AO VIVO</div>
+                </div>
+                <div class="track-wrapper w-full">
+                    <div class="track-container w-full">
+                        <canvas id="race-canvas" class="track-canvas"></canvas>
+                        <div class="camera-controls">
+                            <button class="button-pixel text-[10px] w-auto py-1 px-3 opacity-90 border-gray-400 shadow-none bg-gray-700" onclick="toggleCamera()">🎥 CÂMERA</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div class="lg:w-1/4 pixel-border p-0 flex flex-col h-64 lg:h-auto mt-2 lg:mt-0">
+                <div class="bg-yellow-600 text-black text-center font-bold p-2 border-b-2 border-black">
+                    <span id="race-lap">VOLTA 1/3</span>
+                </div>
+                <ul id="position-list" class="flex-1 overflow-y-auto p-1 space-y-1 text-xs font-mono bg-gray-900 custom-scroll"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- JORNAL -->
+    <div id="newspaper-screen" class="hidden modal-overlay overflow-y-auto">
+        <div class="newspaper mt-10 shadow-2xl">
+            <div class="newspaper-header">
+                <h1>PIXEL DAILY</h1>
+                <div class="flex justify-between text-[10px] uppercase font-bold border-t border-black mt-1 pt-1">
+                    <span>Data: <span id="journal-date"></span></span>
+                    <span>Edição Especial</span>
+                    <span>$5.00</span>
+                </div>
+            </div>
+
+            <h2 id="journal-headline" class="headline-big text-center my-4 font-bold text-2xl leading-none uppercase"></h2>
+
+            <div class="polaroid">
+                <div class="polaroid-img" id="winner-photo-container"></div>
+                <div id="photo-caption" class="mt-2 font-bold text-sm">Vencedor do GP</div>
+            </div>
+
+            <div class="text-justify text-sm leading-snug font-serif p-3 border-t border-b border-gray-400 my-4 bg-white/50" id="article-text"></div>
+
+            <div class="grid grid-cols-1 gap-3 mt-4">
+                <button class="button-pixel button-blue" onclick="downloadPolaroid()">📸 Baixar Foto</button>
+                <button class="button-pixel bg-green-600 border-green-400" onclick="shareOnWhatsapp()">📱 Zap (Compartilhar)</button>
+                <button class="button-pixel" onclick="showCareerScreen()">Continuar Temporada ▶</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAIS EXTRAS -->
+    <div id="sponsors-modal" class="hidden modal-overlay">
+        <div class="bg-gray-800 p-6 pixel-border w-full max-w-md">
+            <h2 class="text-2xl text-yellow-400 mb-4 text-center">PATROCINADORES</h2>
+            <div id="sponsors-list" class="space-y-2"></div>
+            <button class="button-pixel bg-red-600 mt-4 border-red-400" onclick="closeSponsors()">Fechar</button>
+        </div>
+    </div>
+
+    <div id="championship-end-message" class="hidden modal-overlay">
+        <div class="p-8 pixel-border bg-gray-900 text-center w-full max-w-lg border-4 border-yellow-500">
+            <h2 class="text-4xl text-yellow-500 font-bold mb-4">FIM DE TEMPORADA</h2>
+            <p id="final-champion-message" class="text-xl text-white mb-8"></p>
+            <button class="button-pixel mb-3" onclick="shareOnWhatsapp(true)">🏆 Compartilhar Título</button>
+            <button class="button-pixel bg-gray-600" onclick="location.reload()">Menu Principal</button>
+        </div>
+    </div>
+
+    <div id="save-menu" class="hidden modal-overlay">
+        <div class="p-6 pixel-border bg-gray-800 w-full max-w-md">
+            <h2 class="text-xl text-yellow-400 mb-4 text-center">SLOTS DE SAVE</h2>
+            <div id="save-slots" class="space-y-3"></div>
+            <button class="button-pixel bg-red-600 mt-6" onclick="closeSaveMenu()">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURAÇÕES ---
+        const CONFIG = {
+            bots: 13,
+            laps: 3,
+            baseSpeed: 0.05,
+            upgradeCost: 150
+        };
+
+        const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1, 0, 0, 0, 0, 0];
+        const REWARDS = { 1: 200, 2: 150, 3: 120, 4: 100, 5: 80, 6: 60, 7: 50, 8: 40, 9: 30, 10: 20, 11:10, 12:10, 13:10, 14:10, 15:10 };
+        const GPS = [
+            'Interlagos (BR)', 'Mônaco (MC)', 'Suzuka (JP)', 'Silverstone (UK)', 
+            'Spa (BE)', 'Monza (IT)', 'Miami (US)', 'Las Vegas (US)', 'Baku (AZ)', 'Montreal (CA)'
+        ];
+        
+        const SPONSORS_DB = [
+            { name: "PixelBull", minRank: 1, reward: 500, desc: "Bônus de Vitória" },
+            { name: "SoftPneus", minRank: 5, reward: 300, desc: "Bônus de Top 5" },
+            { name: "MotorOil", minRank: 10, reward: 150, desc: "Ajuda de Custo" },
+            { name: "CrashFix", minRank: 15, reward: 100, desc: "Seguro Batida" }
+        ];
+
+        // --- ESTADO GLOBAL ---
+        let canvas, ctx;
+        let cars = [], trackPath = [], trackSegments = [];
+        let raceInProgress = false, animationId = null, lastTime = 0;
+        let camera = { mode: 'tv', x: 0, y: 0, zoom: 1 };
+        
+        let game = {
+            mode: 'solo',
+            stageIdx: 0,
+            stages: [],
+            coins: { P1: 0, P2: 0 },
+            stats: {},
+            points: {},
+            challenges: [],
+            saveSlot: null,
+            pendingSponsor: false
+        };
+
+        // --- INICIALIZAÇÃO ---
+        window.onload = () => {
+            canvas = document.getElementById('race-canvas');
+            ctx = canvas.getContext('2d');
+            
+            // Renderiza inputs
+            renderSetupForms('p1-setup-form', 'p1');
+            renderSetupForms('p2-setup-form', 'p2');
+            
+            // Listener de Resize
+            window.addEventListener('resize', safeResize);
+        };
+
+        function safeResize() {
+            if(canvas && canvas.parentElement) {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                if(rect.width > 0 && rect.height > 0) {
+                    canvas.width = rect.width;
+                    canvas.height = rect.height;
+                }
+            }
+        }
+
+        // --- NAVEGAÇÃO ---
+        function startGame(mode) {
+            game.mode = mode;
+            game.stageIdx = 0;
+            game.coins = { P1: 0, P2: 0 };
+            game.stats = initStats();
+            game.points = initPoints();
+            game.stages = [...GPS].sort(() => 0.5 - Math.random());
+            
+            if(mode === 'challenge') generateChallenges();
+            
+            document.getElementById('main-menu').classList.add('hidden');
+            showCareerScreen();
+        }
+
+        function initStats() {
+            const s = { P1: defaultStat() };
+            if(game.mode === 'dual') s.P2 = defaultStat();
+            else s['Rival P2'] = defaultStat(1);
+            for(let i=1; i<=CONFIG.bots; i++) s[`Bot ${i}`] = defaultStat(Math.random() > 0.5 ? 1 : 0);
+            return s;
+        }
+
+        function defaultStat(lvl = 0) {
+            return { motor: {level: lvl}, pneus: {level: lvl}, aero: {level: lvl}, stability: {level: lvl} };
+        }
+
+        function initPoints() {
+            const p = {};
+            Object.keys(game.stats).forEach(k => p[k] = 0);
+            return p;
+        }
+
+        function backToMenu() {
+            document.getElementById('career-screen').classList.add('hidden');
+            document.getElementById('main-menu').classList.remove('hidden');
+        }
+
+        // --- TELAS ---
+        function showCareerScreen() {
+            hideAllScreens();
+            document.getElementById('career-screen').classList.remove('hidden');
+            
+            const isDual = game.mode === 'dual';
+            document.getElementById('p2-upgrade-container').classList.toggle('hidden', !isDual);
+            
+            // Atualizar valores UI
+            document.getElementById('p1-career-coins').textContent = game.coins.P1;
+            if(isDual) document.getElementById('p2-career-coins').textContent = game.coins.P2;
+            
+            updateStandings();
+            renderUpgrades('P1');
+            if(isDual) renderUpgrades('P2');
+            
+            // Botão Próximo
+            const btn = document.getElementById('next-race-btn');
+            btn.onclick = showSetupScreen;
+            btn.textContent = `IR PARA GP ${game.stageIdx + 1}: ${game.stages[game.stageIdx]}`;
+
+            if(game.pendingSponsor) document.getElementById('sponsor-alert').classList.remove('hidden');
+            else document.getElementById('sponsor-alert').classList.add('hidden');
+            
+            if(game.saveSlot) saveGame(game.saveSlot, true);
+        }
+
+        function showSetupScreen() {
+            if(game.stageIdx >= game.stages.length) { showEndSeason(); return; }
+            hideAllScreens();
+            document.getElementById('setup-screen').classList.remove('hidden');
+            
+            const isDual = game.mode === 'dual';
+            document.getElementById('p2-setup-container').classList.toggle('hidden', !isDual);
+            
+            // Atualiza labels dos inputs com os stats base atuais
+            updateSetupLabels('p1');
+            if(isDual) updateSetupLabels('p2');
+            
+            document.getElementById('stage-title').textContent = game.stages[game.stageIdx];
+            document.getElementById('start-race-btn').onclick = initRace;
+            window.scrollTo(0,0);
+        }
+
+        function hideAllScreens() {
+            ['main-menu', 'career-screen', 'setup-screen', 'race-screen', 'newspaper-screen'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.querySelectorAll('.modal-overlay').forEach(el => el.classList.add('hidden'));
+        }
+
+        // --- CORRIDA (LÓGICA E RENDER) ---
+        function initRace() {
+            document.getElementById('setup-screen').classList.add('hidden');
+            const raceScreen = document.getElementById('race-screen');
+            raceScreen.classList.remove('hidden');
+            
+            // Hack para garantir que o layout/flexbox calculou o tamanho antes de redimensionar o canvas
+            setTimeout(() => {
+                safeResize();
+                
+                // Configurar Carros
+                cars = [];
+                const p1Stats = game.stats.P1;
+                const p1Setup = getSetupValues('p1');
+                cars.push(createCar('P1', '#2ecc71', p1Stats, p1Setup, true));
+
+                if(game.mode === 'dual') {
+                    const p2Setup = getSetupValues('p2');
+                    cars.push(createCar('P2', '#e74c3c', game.stats.P2, p2Setup, true));
+                } else {
+                    const rivalSetup = generateAISetup(true);
+                    cars.push(createCar('Rival P2', '#e74c3c', game.stats['Rival P2'], rivalSetup, false));
+                }
+
+                for(let i=1; i<=CONFIG.bots; i++) {
+                    const name = `Bot ${i}`;
+                    const color = `hsl(${Math.random()*360}, 70%, 50%)`;
+                    cars.push(createCar(name, color, game.stats[name], generateAISetup(), false));
+                }
+
+                generateTrack();
+                document.getElementById('race-track-name').textContent = game.stages[game.stageIdx];
+                
+                // Forçar atualização imediata da tabela
+                updateLeaderboard(true);
+
+                raceInProgress = true;
+                lastTime = performance.now();
+                requestAnimationFrame(raceLoop);
+            }, 50); // 50ms delay is imperceptible but allows DOM reflow
+        }
+
+        function createCar(name, color, baseStats, setup, isPlayer) {
+            const raceStats = {
+                motor: setup.motor + (baseStats.motor ? baseStats.motor.level : 0),
+                pneus: setup.pneus + (baseStats.pneus ? baseStats.pneus.level : 0),
+                aero: setup.aero + (baseStats.aero ? baseStats.aero.level : 0),
+                stab: setup.stability + (baseStats.stability ? baseStats.stability.level : 0)
+            };
+            const perfScore = (raceStats.motor * 0.5) + (raceStats.pneus * 0.3) + (raceStats.aero * 0.2);
+            return {
+                name, color, isPlayer, setup, raceStats, perfScore,
+                progress: 0, lap: 1, finished: false, finishTime: 0,
+                spinTimer: 0, totalDist: 0
+            };
+        }
+
+        function raceLoop(now) {
+            if(!raceInProgress) return;
+            const dt = (now - lastTime) / 1000;
+            lastTime = now;
+
+            updatePhysics(dt);
+            drawScene();
+            updateLeaderboard();
+
+            if(cars.every(c => c.finished)) endRace();
+            else requestAnimationFrame(raceLoop);
+        }
+
+        function updatePhysics(dt) {
+            const activeCars = cars.filter(c => !c.finished);
+            activeCars.sort((a,b) => b.totalDist - a.totalDist);
+
+            activeCars.forEach(car => {
+                if(car.spinTimer > 0) {
+                    car.spinTimer -= dt;
+                    car.progress += (CONFIG.baseSpeed * 0.1) * dt * 60; 
+                } else {
+                    const segIdx = Math.floor(car.progress) % trackSegments.length;
+                    const seg = trackSegments[segIdx];
+                    
+                    let speed = CONFIG.baseSpeed * (car.perfScore / 8); 
+                    
+                    if(seg === 'corner') {
+                        speed *= Math.max(0.3, 1 + (car.raceStats.aero * 0.03) + (car.raceStats.pneus * 0.02) - (car.raceStats.motor * 0.02));
+                    } else {
+                        speed *= Math.max(0.6, 1 + (car.raceStats.motor * 0.04) - (car.raceStats.aero * 0.01));
+                    }
+
+                    const leader = activeCars[0];
+                    if(leader !== car && (leader.totalDist - car.totalDist) < 6) {
+                        speed *= 1.15; // Vácuo
+                    }
+
+                    let risk = 0.0001;
+                    if(seg === 'corner') risk *= 4;
+                    if(car.setup.style === 'aggressive') risk *= 2.5;
+                    risk -= (car.raceStats.stab * 0.00005);
+                    
+                    if(Math.random() < Math.max(0.00001, risk) * 60 * dt) car.spinTimer = 1.5;
+
+                    car.progress += speed * dt * 60;
+                }
+
+                if(car.progress >= trackPath.length) {
+                    car.progress -= trackPath.length;
+                    car.lap++;
+                }
+                
+                car.totalDist = ((car.lap-1) * trackPath.length) + car.progress;
+
+                if(car.lap > CONFIG.laps) {
+                    car.finished = true;
+                    car.finishTime = Date.now();
+                    car.progress = trackPath.length; 
+                }
+            });
+        }
+
+        // --- RENDERIZAÇÃO ---
+        function generateTrack() {
+            trackPath = []; trackSegments = [];
+            const w = 2000, h = 1500;
+            let cx = w/2, cy = h/2, angle = 0;
+            for(let i=0; i<50; i++) {
+                angle += (Math.random() - 0.5) * 1.5;
+                if(cx < 200) angle = 0; if(cx > w-200) angle = Math.PI;
+                if(cy < 200) angle = Math.PI/2; if(cy > h-200) angle = -Math.PI/2;
+                cx += Math.cos(angle) * 100;
+                cy += Math.sin(angle) * 100;
+                trackPath.push({x: cx, y: cy});
+                trackSegments.push(Math.abs(Math.random()-0.5) > 0.3 ? 'corner' : 'straight');
+            }
+            trackPath.push(trackPath[0]);
+        }
+
+        function drawScene() {
+            if(canvas.width === 0) return; // Segurança extra
+
+            ctx.setTransform(1,0,0,1,0,0);
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+
+            if(camera.mode === 'tv') {
+                const target = cars.find(c => !c.finished && c.isPlayer) || cars.find(c => !c.finished) || cars[0];
+                if(target) {
+                    const pos = getPosOnTrack(target.progress);
+                    camera.x += (pos.x - camera.x) * 0.1;
+                    camera.y += (pos.y - camera.y) * 0.1;
+                    camera.zoom = 1.2;
+                }
+            } else {
+                camera.x = 1000; camera.y = 750; camera.zoom = 0.2;
+            }
+
+            ctx.translate(canvas.width/2, canvas.height/2);
+            ctx.scale(camera.zoom, camera.zoom);
+            ctx.translate(-camera.x, -camera.y);
+
+            // Desenha Pista
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.lineWidth = 34; ctx.strokeStyle = '#c0392b'; ctx.setLineDash([15, 15]);
+            ctx.beginPath(); trackPath.forEach((p,i)=>i==0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)); ctx.stroke();
+            
+            ctx.setLineDash([]); ctx.lineWidth = 28; ctx.strokeStyle = '#34495e'; ctx.stroke();
+
+            // Desenha Carros
+            cars.forEach(c => {
+                const pos = getPosOnTrack(c.progress);
+                ctx.save();
+                ctx.translate(pos.x, pos.y);
+                let rot = pos.angle + Math.PI/2;
+                if(c.spinTimer > 0) rot += Date.now()/100;
+                ctx.rotate(rot);
+                
+                ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(-6, -6, 12, 12); // Sombra
+                ctx.fillStyle = c.color; ctx.fillRect(-5, -5, 10, 10);
+                ctx.fillStyle = '#fff'; ctx.fillRect(-2, -2, 4, 4); // Capacete
+                ctx.restore();
+            });
+        }
+
+        function getPosOnTrack(prog) {
+            const i = Math.floor(prog) % trackPath.length;
+            const next = (i+1) % trackPath.length;
+            const t = prog - i;
+            const p1 = trackPath[i];
+            const p2 = trackPath[next];
+            if(!p1 || !p2) return {x:0, y:0, angle:0};
+            return {
+                x: p1.x + (p2.x - p1.x) * t,
+                y: p1.y + (p2.y - p1.y) * t,
+                angle: Math.atan2(p2.y - p1.y, p2.x - p1.x)
+            };
+        }
+
+        // --- INTERFACE DE CORRIDA ---
+        function updateLeaderboard(force = false) {
+            if(!force && Math.random() > 0.2) return;
+
+            const sorted = [...cars].sort((a,b) => {
+                if(a.finished && !b.finished) return -1;
+                if(!a.finished && b.finished) return 1;
+                if(a.finished) return a.finishTime - b.finishTime;
+                return b.totalDist - a.totalDist;
+            });
+
+            const leaderDist = sorted[0].totalDist;
+            const avgSpeed = CONFIG.baseSpeed * 60;
+
+            const listHtml = sorted.map((c, i) => {
+                let delta = "LÍDER";
+                if(i > 0 && !c.finished) {
+                    const diff = (leaderDist - c.totalDist) / avgSpeed / 30;
+                    delta = `+${diff.toFixed(1)}s`;
+                } else if (c.finished) {
+                    delta = "FIM";
+                }
+
+                let cl = "text-gray-400";
+                if(c.isPlayer) cl = "text-yellow-300 font-bold bg-white/10";
+                
+                return `<li class="flex justify-between items-center px-2 py-1 ${cl}">
+                    <div class="flex items-center gap-2 w-3/4">
+                        <span class="w-4">${i+1}</span>
+                        <div class="w-2 h-2 shrink-0" style="background:${c.color}"></div>
+                        <span class="truncate">${c.name}</span>
+                    </div>
+                    <span class="text-[10px] font-mono">${delta}</span>
+                </li>`;
+            }).join('');
+            
+            document.getElementById('position-list').innerHTML = listHtml;
+            
+            const p1 = cars.find(c => c.name === 'P1');
+            const lap = p1 ? Math.min(p1.lap, CONFIG.laps) : 1;
+            document.getElementById('race-lap').textContent = `VOLTA ${lap}/${CONFIG.laps}`;
+        }
+
+        // --- FINALIZAÇÃO ---
+        function endRace() {
+            raceInProgress = false;
+            const sorted = [...cars].sort((a,b) => a.finishTime - b.finishTime);
+            
+            sorted.forEach((c, i) => {
+                const pts = POINTS[i] || 0;
+                const money = REWARDS[i+1] || 10;
+                if(game.points[c.name] !== undefined) game.points[c.name] += pts;
+                if(c.isPlayer) game.coins[c.name] += money;
+            });
+
+            // Lógica de Desafio e Sponsor
+            const p1Rank = sorted.findIndex(c => c.name === 'P1') + 1;
+            checkSponsors(p1Rank);
+
+            game.stageIdx++;
+            showNewspaper(sorted);
+            
+            // Auto Evolução dos Bots
+            Object.keys(game.stats).forEach(k => {
+                if(!k.includes('P1') && !k.includes('P2') && Math.random() < 0.4) game.stats[k].motor.level++;
+            });
+        }
+
+        // --- HELPERS DE UI ---
+        function renderSetupForms(containerId, p) {
+            const html = ['motor','pneus','aero','stability'].map(s => `
+                <div class="mb-2">
+                    <div class="flex justify-between text-xs font-bold uppercase mb-1">
+                        <label>${s}</label>
+                        <span id="${p}-${s}-val" class="text-yellow-300">5 (+0)</span>
+                    </div>
+                    <input type="range" id="${p}-${s}" min="1" max="10" value="5" oninput="updateInputLabel('${p}', '${s}', this.value)">
+                </div>
+            `).join('') + `
+                <div class="mt-2">
+                    <label class="text-xs font-bold uppercase">Estilo</label>
+                    <select id="${p}-style" class="mt-1 bg-gray-800 border border-gray-600 text-xs text-white">
+                        <option value="smooth">Suave</option>
+                        <option value="medium" selected>Normal</option>
+                        <option value="aggressive">Agressivo</option>
+                    </select>
+                </div>`;
+            document.getElementById(containerId).innerHTML = html;
+        }
+
+        function updateInputLabel(p, s, val) {
+            const playerKey = p === 'p1' ? 'P1' : (game.mode === 'dual' ? 'P2' : 'Rival P2');
+            const base = game.stats[playerKey] ? game.stats[playerKey][s].level : 0;
+            document.getElementById(`${p}-${s}-val`).innerHTML = `${val} <span class="text-gray-400 text-[10px]">(+${base})</span>`;
+        }
+
+        function updateSetupLabels(p) {
+            ['motor','pneus','aero','stability'].forEach(s => {
+                const el = document.getElementById(`${p}-${s}`);
+                if(el) updateInputLabel(p, s, el.value);
+            });
+        }
+        
+        function getSetupValues(p) {
+            return {
+                motor: parseInt(document.getElementById(`${p}-motor`).value),
+                pneus: parseInt(document.getElementById(`${p}-pneus`).value),
+                aero: parseInt(document.getElementById(`${p}-aero`).value),
+                stability: parseInt(document.getElementById(`${p}-stability`).value),
+                style: document.getElementById(`${p}-style`).value
+            };
+        }
+
+        function generateAISetup(strong = false) {
+            const min = strong ? 5 : 2;
+            return {
+                motor: Math.floor(Math.random()*(10-min))+min,
+                pneus: Math.floor(Math.random()*(10-min))+min,
+                aero: Math.floor(Math.random()*(10-min))+min,
+                stability: Math.floor(Math.random()*(10-min))+min,
+                style: strong ? 'aggressive' : 'medium'
+            };
+        }
+
+        function updateStandings() {
+            const list = document.getElementById('championship-standings');
+            const sorted = Object.entries(game.points).sort((a,b) => b[1] - a[1]);
+            list.innerHTML = sorted.map((e, i) => {
+                const style = e[0] === 'P1' ? 'text-green-400 font-bold bg-green-900/30' : (e[0].includes('P2') ? 'text-red-400 font-bold' : 'text-gray-400');
+                return `<li class="flex justify-between p-1 border-b border-gray-700 ${style}"><span>${i+1}. ${e[0]}</span><span>${e[1]} pts</span></li>`;
+            }).join('');
+        }
+
+        function renderUpgrades(p) {
+            const container = document.getElementById(`${p.toLowerCase()}-upgrade-panel`);
+            container.innerHTML = Object.keys(game.stats[p]).map(k => {
+                const lvl = game.stats[p][k].level;
+                const cost = CONFIG.upgradeCost * (lvl + 1);
+                const can = game.coins[p] >= cost;
+                return `<div class="flex justify-between items-center text-xs bg-black/20 p-1 mb-1 rounded">
+                    <span class="capitalize w-16">${k} <span class="text-yellow-500">Lv.${lvl}</span></span>
+                    <button class="px-2 py-0.5 rounded text-[10px] border ${can?'bg-yellow-600 border-yellow-400':'bg-gray-700 border-gray-600 opacity-50'}" onclick="buyUpgrade('${p}','${k}',${cost})" ${!can?'disabled':''}>$${cost} ⬆</button>
+                </div>`;
+            }).join('');
+        }
+
+        function buyUpgrade(p, k, c) {
+            if(game.coins[p] >= c) {
+                game.coins[p] -= c; game.stats[p][k].level++;
+                renderUpgrades(p); updateSetupLabels(p.toLowerCase());
+                document.getElementById(`${p.toLowerCase()}-career-coins`).textContent = game.coins[p];
+            }
+        }
+        
+        function toggleCamera() { camera.mode = camera.mode === 'tv' ? 'map' : 'tv'; }
+
+        // --- NEWSPAPER ---
+        function showNewspaper(results) {
+            hideAllScreens();
+            document.getElementById('newspaper-screen').classList.remove('hidden');
+            const winner = results[0];
+            const p1 = results.find(c => c.name === 'P1');
+            const p1Rank = results.findIndex(c => c.name === 'P1') + 1;
+            
+            document.getElementById('journal-date').textContent = new Date().toLocaleDateString();
+            document.getElementById('journal-headline').textContent = winner.name === 'P1' ? "P1 VENCE O GP!" : `${winner.name} DOMINA!`;
+            
+            let text = winner.name === 'P1' ? "Uma corrida histórica! P1 mostrou habilidade." : `P1 lutou bravamente e terminou em ${p1Rank}º lugar.`;
+            document.getElementById('article-text').textContent = text;
+            
+            // Foto
+            drawPolaroid(winner.color);
+        }
+
+        function drawPolaroid(color) {
+            const c = document.createElement('canvas'); c.width=300; c.height=140;
+            const x = c.getContext('2d');
+            x.fillStyle = "#555"; x.fillRect(0,0,300,140);
+            x.fillStyle = color; x.fillRect(100,60,100,40); // Carro
+            x.fillStyle = "#fff"; x.fillRect(140,50,20,20); // Capacete
+            // Confete
+            for(let i=0;i<30;i++) { x.fillStyle = `hsl(${Math.random()*360},100%,50%)`; x.fillRect(Math.random()*300,Math.random()*140,5,5); }
+            const cont = document.getElementById('winner-photo-container');
+            cont.innerHTML = ''; cont.appendChild(c);
+            game.lastPhoto = c;
+        }
+
+        function downloadPolaroid() {
+            const a = document.createElement('a'); a.download = 'f1-pixel.png'; a.href = game.lastPhoto.toDataURL(); a.click();
+        }
+
+        // --- WHATSAPP ---
+        function shareOnWhatsapp(endSeason = false) {
+            const pts = game.points.P1;
+            const rank = Object.entries(game.points).sort((a,b)=>b[1]-a[1]).findIndex(x=>x[0]==='P1') + 1;
+            let txt = `🏎️ *F1 PIXEL RACERS*\n`;
+            txt += endSeason ? `🏆 FIM DE TEMPORADA!\n` : `📍 GP Finalizado\n`;
+            txt += `👤 P1: ${rank}º (${pts} pts)\n💰 Moedas: ${game.coins.P1}`;
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(txt)}`, '_blank');
+        }
+
+        // --- EXTRAS ---
+        function checkSponsors(rank) {
+            const s = SPONSORS_DB.find(o => rank <= o.minRank);
+            if(s && Math.random() > 0.4) game.pendingSponsor = s;
+            else game.pendingSponsor = false;
+        }
+        function showSponsors() {
+            if(!game.pendingSponsor) return;
+            document.getElementById('sponsors-modal').classList.remove('hidden');
+            const s = game.pendingSponsor;
+            document.getElementById('sponsors-list').innerHTML = `
+                <div class="sponsor-card" onclick="acceptSponsor()">
+                    <div><div class="font-bold">${s.name}</div><div class="text-xs">${s.desc}</div></div>
+                    <div class="font-bold text-yellow-300">+$${s.reward}</div>
+                </div>`;
+        }
+        function acceptSponsor() {
+            game.coins.P1 += game.pendingSponsor.reward;
+            game.pendingSponsor = false;
+            document.getElementById('sponsors-modal').classList.add('hidden');
+            showCareerScreen();
+        }
+        function closeSponsors() { document.getElementById('sponsors-modal').classList.add('hidden'); }
+        
+        function showEndSeason() {
+            hideAllScreens();
+            document.getElementById('championship-end-message').classList.remove('hidden');
+            const w = Object.entries(game.points).sort((a,b)=>b[1]-a[1])[0];
+            document.getElementById('final-champion-message').innerHTML = `CAMPEÃO: <span class="text-yellow-400 block text-3xl mt-2">${w[0]}</span>`;
+        }
+
+        // --- SAVES ---
+        function showSaveMenu() { document.getElementById('save-menu').classList.remove('hidden'); renderSaves(); }
+        function closeSaveMenu() { document.getElementById('save-menu').classList.add('hidden'); }
+        function getSave(i) { return JSON.parse(localStorage.getItem(`fpr_save_${i}`)); }
+        function saveGame(i, silent=false) {
+            localStorage.setItem(`fpr_save_${i}`, JSON.stringify({date: new Date().toLocaleDateString(), state: game}));
+             if(!silent) { renderSaves(); alert('Salvo!'); }
+        }
+        function loadGame(i) {
+            const d = getSave(i);
+            if(d) { game = d.state; game.saveSlot = i; closeSaveMenu(); showCareerScreen(); }
+        }
+        function renderSaves() {
+            const el = document.getElementById('save-slots'); el.innerHTML = '';
+            for(let i=1; i<=3; i++) {
+                const s = getSave(i);
+                el.innerHTML += `<div class="flex gap-2"><button onclick="${s?`loadGame(${i})`:`saveGame(${i})`}" class="button-pixel text-xs flex-1 ${s?'bg-blue-600':'bg-gray-600'}">Slot ${i}: ${s?s.date:'Vazio'}</button>${s?`<button onclick="saveGame(${i})" class="button-pixel w-10 bg-green-600">💾</button>`:''}</div>`;
+            }
+        }
+        function generateChallenges() {} // Placeholder para lógica de desafio
+    </script>
+</body>
+</html>
+
+
